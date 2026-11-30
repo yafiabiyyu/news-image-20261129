@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/news-image-20261129/yafiabiyyu/news-image-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![reward](https://make.fun/badge/news-image-20261129/yafiabiyyu/news-image-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-A one-page newspaper front page summing up Sunday 29 November 2026's world news: Spain's snap
-election, the Hormuz tanker fires, Ukraine's drone war, OPEC+'s deferred quotas, Switzerland's
-four votes, Israel's Gaza force and the day's other stories.
+A one-page newspaper front page summing up Sunday 29 November 2026: 25 stories from 10 regions,
+with the day's five defining numbers, a lead on Spain's election, six illustrated reports and an
+18-item digest.
 
 ## Run it
 
@@ -19,16 +19,15 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 ## The day
 
-| Region | Story |
+| Lead | Spain: PP 132 and Vox 52 take 184 of 350 seats; Sánchez concedes |
 | --- | --- |
-| Spain | PP takes 134 seats and, with Vox's 52, a 186-seat majority; Sánchez concedes |
-| Middle East | Two tankers burn after striking mines in the Strait of Hormuz; Iran says a US drone hit a fishing boat off Sirik |
-| Ukraine | 10 civilians killed; Kyiv strikes the elite Rubicon drone unit; Zelensky open to a front-line truce |
-| Gaza | Israel's cabinet approves a pilot deployment of an international force to disarm Hamas |
-| Energy | OPEC+ defers its 2027 output quotas; capacity review due by March, new levels by June |
-| Switzerland | Four national votes; 13th-pension funding rejected 55–45, fireworks initiative passes |
-| Sudan | Two drone strikes in West Kordofan kill 14 civilians |
-| Also today | 11 coal miners shot dead in Balochistan; 190 rescued off Crete; 5,800 US flights delayed; Antonelli wins the Qatar GP |
+| Middle East | Two tankers hit mines in Hormuz; a US drone hits a fishing boat off Sirik |
+| Ukraine | 10 civilians killed; Kyiv offers a truce on the current front line |
+| Gaza | Israel's cabinet approves a pilot international force to disarm Hamas |
+| Sudan | Two drone strikes in West Kordofan kill 14 |
+| Switzerland | Four national votes; 13th-pension funding rejected 55–45 |
+| Pakistan | 11 coal miners shot dead in Kohlu, Balochistan |
+| Digest | Houthi truce terms, Saudi intercepts, Netanyahu–Eisenkot, Crete rescues, Davis Cup, France 40–34 South Africa, Nigeria, India, Bangladesh, Indonesia, Korea's fund, Ebola at 6,025 deaths, Cygnus NG-25, Nvidia, Qatar GP, OPEC+, Victoria, Pakistan's troops to Saudi Arabia |
 
 ---
 

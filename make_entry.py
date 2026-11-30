@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Draw one newspaper front page summing up 29 November 2026's world news.
+"""One-page newspaper front page for Sunday 29 November 2026.
 
-Deterministic: same bytes every run. Output: entry.png (1024x1024).
+Deterministic: same bytes on every run. Writes entry.png (1024x1024).
+Every item is dated 29 November 2026; the date-check line at the foot names
+the stories deliberately left out because they belong to the day before.
 """
 from PIL import Image, ImageDraw, ImageFont
 
 W = H = 1024
-M = 26
-CREAM = (243, 237, 225)
-INK = (23, 19, 15)
+M = 24
+CREAM = (244, 238, 226)
+INK = (22, 18, 14)
 RED = (176, 31, 26)
-SOFT = (122, 114, 103)
+BLUE = (32, 78, 138)
+SOFT = (120, 112, 101)
 BODY = (62, 56, 48)
 HAIR = (198, 188, 172)
 
@@ -32,11 +35,10 @@ def tw(text, f):
 
 
 def th(text, f):
-    b = d.textbbox((0, 0), text, font=f)
-    return b[3]
+    return d.textbbox((0, 0), text, font=f)[3]
 
 
-def fit(text, path, max_size, width, min_size=10):
+def fit(text, path, max_size, width, min_size=6):
     size = max_size
     while size > min_size and tw(text, font(path, size)) > width:
         size -= 1
@@ -54,7 +56,8 @@ def wrap(text, f, width):
         if tw(t, f) <= width:
             cur = t
         else:
-            lines.append(cur)
+            if cur:
+                lines.append(cur)
             cur = w
     if cur:
         lines.append(cur)
@@ -65,7 +68,7 @@ def rule(y, thick=2, x0=M, x1=W - M, color=INK):
     d.rectangle([x0, y, x1, y + thick - 1], fill=color)
 
 
-def spaced(text, y, f, fill=INK, gap=6, cx=None):
+def spaced(text, y, f, fill=INK, gap=5, cx=None):
     widths = [tw(c, f) for c in text]
     total = sum(widths) + gap * (len(text) - 1)
     x = (W - total) // 2 if cx is None else cx - total // 2
@@ -74,116 +77,101 @@ def spaced(text, y, f, fill=INK, gap=6, cx=None):
         x += w + gap
 
 
-# ---------------------------------------------------------------- masthead
-rule(28, 3)
-spaced("THE WORLD IN ONE DAY", 41, font(SANS, 25), RED, gap=7)
-center("S U N D A Y", 76, font(SANS, 22), SOFT)
-date_txt = "29 NOVEMBER 2026"
-f_date = fit(date_txt, SERIF, 92, W - 2 * M - 8)
-center(date_txt, 100, f_date, INK)
-rule(202, 2)
-rule(208, 6)
+# ------------------------------------------------------------------ masthead
+rule(20, 3)
+spaced("THE WORLD IN ONE DAY", 30, font(SANS, 20), RED, gap=6)
+date_txt = "Sunday 29 November 2026"
+f_date = fit(date_txt, SERIF, 80, W - 2 * M - 4)
+center(date_txt, 52, f_date, INK)
+rule(140, 2)
+rule(145, 5)
 
-# ---------------------------------------------------------------- lead: Spain
-y = 214
-spaced("E U R O P E", y, font(SANS, 20), RED, gap=5)
-y += 24
-f_head = fit("SPAIN TURNS RIGHT", SERIF, 88, W - 2 * M)
+# ------------------------------------------------------------------ stat strip
+stats = [
+    ("184", "of 350 seats", "Spain's right bloc"),
+    ("2", "tankers hit", "mines in Hormuz"),
+    ("10", "civilians", "killed in Ukraine"),
+    ("5,800", "US flights", "delayed, 639 cut"),
+    ("6,025", "Ebola deaths", "in DR Congo"),
+]
+sy = 156
+cell = (W - 2 * M) / len(stats)
+for i, (num, l1, l2) in enumerate(stats):
+    x0 = M + i * cell
+    if i:
+        d.line([x0, sy + 4, x0, sy + 50], fill=HAIR, width=1)
+    nx = x0 + cell / 2
+    f_num = fit(num, SERIF, 36, cell - 16)
+    d.text((nx - tw(num, f_num) / 2, sy), num, font=f_num, fill=RED)
+    f_l = font(SANS_R, 10)
+    d.text((nx - tw(l1, f_l) / 2, sy + 40), l1, font=f_l, fill=BODY)
+    d.text((nx - tw(l2, f_l) / 2, sy + 52), l2, font=f_l, fill=BODY)
+
+# ------------------------------------------------------------------ lead: Spain
+y = 228
+spaced("E U R O P E", y, font(SANS, 14), RED, gap=4)
+y += 20
+f_head = fit("SPAIN TURNS RIGHT", SERIF, 46, W - 2 * M)
 d.text((M, y), "SPAIN TURNS RIGHT", font=f_head, fill=INK)
-y += th("SPAIN TURNS RIGHT", f_head) + 8
+y += th("SPAIN TURNS RIGHT", f_head) + 6
+deck = "PP 132 seats and Vox 52 take 184 of 350; Sánchez concedes after eight years"
+f_deck = font(SERIF_R, 19)
+for line in wrap(deck, f_deck, W - 2 * M):
+    d.text((M, y), line, font=f_deck, fill=INK)
+    y += 23
 
-deck = "PP 134 seats, Vox 52: a 186-seat right majority. Sánchez concedes."
-f_deck = font(SERIF_R, 22)
-d.text((M, y), deck, font=f_deck, fill=INK)
-y += 26
-
-# 350-seat bar: PP, PSOE, Vox, others
-bar_x0, bar_x1 = M, W - M
 by = y + 6
-bh = 30
-seats = [("PP", 134, (32, 78, 138), "PP 134"), ("PSOE", 115, (200, 26, 40), "PSOE 115"),
-         ("Vox", 52, (86, 132, 46), "VOX 52"), ("Others", 49, (150, 142, 130), "OTH 49")]
-x = bar_x0
-f_num = font(SANS, 18)
-for name, n, col, lab in seats:
-    w = round((bar_x1 - bar_x0) * n / 350)
+bh = 24
+seats = [("PP 132", 132, BLUE), ("PSOE 116", 116, (200, 26, 40)),
+         ("VOX 52", 52, (86, 132, 46)), ("OTH 50", 50, (150, 142, 130))]
+x = M
+for lab, n, col in seats:
+    w = round((W - 2 * M) * n / 350)
     d.rectangle([x, by, x + w, by + bh], fill=col)
-    d.text((x + (w - tw(lab, f_num)) // 2, by + 6), lab, font=f_num, fill=CREAM)
+    f_lab = font(SANS, 13)
+    d.text((x + (w - tw(lab, f_lab)) / 2, by + 5), lab, font=f_lab, fill=CREAM)
     x += w
-d.rectangle([bar_x0, by, bar_x1, by + bh], outline=INK, width=2)
-lead_end = by + bh + 8
-assert lead_end < 406, lead_end
+d.rectangle([M, by, W - M, by + bh], outline=INK, width=2)
+lead_end = by + bh
 
-# ---------------------------------------------------------------- panels
-rule(406, 2)
-PW = (W - 2 * M - 2 * 14) // 3
-PH = 252
-PY0 = 420
-GAP = 12
+# ------------------------------------------------------------------ panels
+rule(lead_end + 12, 2)
+PW = (W - 2 * M - 2 * 10) // 3
+PH = 150
+PY0 = lead_end + 22
+GAP = 10
 
 
 def icon_tanker(dr, x, y, s):
-    dr.polygon([(x, y + 0.60 * s), (x + s, y + 0.60 * s), (x + 0.87 * s, y + 0.84 * s),
-                (x + 0.13 * s, y + 0.84 * s)], fill=INK)
-    dr.rectangle([x + 0.60 * s, y + 0.38 * s, x + 0.76 * s, y + 0.58 * s], fill=INK)
-    dr.rectangle([x + 0.18 * s, y + 0.48 * s, x + 0.50 * s, y + 0.58 * s], fill=INK)
-    dr.line([x + 0.28 * s, y + 0.48 * s, x + 0.28 * s, y + 0.38 * s], fill=INK, width=3)
-    dr.line([x + 0.28 * s, y + 0.38 * s, x + 0.42 * s, y + 0.38 * s], fill=INK, width=3)
-    # drone above
-    dr.polygon([(x + 0.10 * s, y + 0.06 * s), (x + 0.38 * s, y + 0.06 * s),
-                (x + 0.24 * s, y + 0.20 * s)], fill=RED)
-    dr.line([x + 0.08 * s, y + 0.04 * s, x + 0.14 * s, y + 0.08 * s], fill=RED, width=3)
-    dr.line([x + 0.40 * s, y + 0.04 * s, x + 0.34 * s, y + 0.08 * s], fill=RED, width=3)
-    dr.line([x + 0.24 * s, y + 0.20 * s, x + 0.24 * s, y + 0.26 * s], fill=RED, width=3)
-    dr.ellipse([x + 0.42 * s, y + 0.26 * s, x + 0.54 * s, y + 0.38 * s], fill=RED)
-    for ang in ((0.38, 0.18), (0.58, 0.30), (0.48, 0.14)):
-        dr.ellipse([x + (ang[0] - 0.02) * s, y + (ang[1] - 0.02) * s,
-                    x + (ang[0] + 0.02) * s, y + (ang[1] + 0.02) * s], fill=RED)
+    dr.polygon([(x, y + 0.58 * s), (x + s, y + 0.58 * s), (x + 0.86 * s, y + 0.86 * s),
+                (x + 0.14 * s, y + 0.86 * s)], fill=INK)
+    dr.rectangle([x + 0.60 * s, y + 0.36 * s, x + 0.76 * s, y + 0.56 * s], fill=INK)
+    dr.rectangle([x + 0.18 * s, y + 0.46 * s, x + 0.50 * s, y + 0.56 * s], fill=INK)
+    dr.line([x + 0.28 * s, y + 0.46 * s, x + 0.28 * s, y + 0.36 * s], fill=INK, width=3)
+    dr.line([x + 0.28 * s, y + 0.36 * s, x + 0.44 * s, y + 0.36 * s], fill=INK, width=3)
+    dr.polygon([(x + 0.08 * s, y + 0.06 * s), (x + 0.36 * s, y + 0.06 * s),
+                (x + 0.22 * s, y + 0.20 * s)], fill=RED)
+    dr.line([x + 0.22 * s, y + 0.20 * s, x + 0.22 * s, y + 0.26 * s], fill=RED, width=3)
+    dr.ellipse([x + 0.40 * s, y + 0.26 * s, x + 0.52 * s, y + 0.38 * s], fill=RED)
 
 
 def icon_drone(dr, x, y, s):
     dr.rectangle([x + 0.36 * s, y + 0.40 * s, x + 0.64 * s, y + 0.60 * s], fill=INK)
     for (bx, by_, ex, ey) in ((0.36, 0.40, 0.10, 0.16), (0.64, 0.40, 0.90, 0.16),
                               (0.36, 0.60, 0.10, 0.84), (0.64, 0.60, 0.90, 0.84)):
-        dr.line([x + bx * s, y + by_ * s, x + ex * s, y + ey * s], fill=INK, width=6)
+        dr.line([x + bx * s, y + by_ * s, x + ex * s, y + ey * s], fill=INK, width=5)
         dr.ellipse([x + (ex - 0.11) * s, y + (ey - 0.035) * s,
-                    x + (ex + 0.11) * s, y + (ey + 0.035) * s], outline=RED, width=4)
-    dr.ellipse([x + 0.47 * s, y + 0.71 * s, x + 0.53 * s, y + 0.77 * s], fill=RED)
+                    x + (ex + 0.11) * s, y + (ey + 0.035) * s], outline=RED, width=3)
 
 
 def icon_helmet(dr, x, y, s):
     blue = (38, 84, 150)
-    dr.arc([x + 0.18 * s, y + 0.18 * s, x + 0.82 * s, y + 0.70 * s], 180, 360, fill=blue, width=10)
+    dr.arc([x + 0.18 * s, y + 0.18 * s, x + 0.82 * s, y + 0.70 * s], 180, 360, fill=blue, width=7)
     dr.rectangle([x + 0.15 * s, y + 0.43 * s, x + 0.85 * s, y + 0.49 * s], fill=blue)
     dr.rectangle([x + 0.44 * s, y + 0.12 * s, x + 0.56 * s, y + 0.43 * s], fill=blue)
     dr.rectangle([x + 0.05 * s, y + 0.62 * s, x + 0.95 * s, y + 0.68 * s], fill=INK)
     dr.polygon([(x + 0.14 * s, y + 0.62 * s), (x + 0.27 * s, y + 0.44 * s),
                 (x + 0.36 * s, y + 0.62 * s)], fill=INK)
-    dr.polygon([(x + 0.60 * s, y + 0.62 * s), (x + 0.73 * s, y + 0.40 * s),
-                (x + 0.86 * s, y + 0.62 * s)], fill=INK)
-
-
-def icon_pump(dr, x, y, s):
-    dr.rectangle([x + 0.42 * s, y + 0.54 * s, x + 0.52 * s, y + 0.86 * s], fill=INK)
-    dr.polygon([(x + 0.28 * s, y + 0.86 * s), (x + 0.66 * s, y + 0.86 * s),
-                (x + 0.58 * s, y + 0.76 * s), (x + 0.36 * s, y + 0.76 * s)], fill=INK)
-    dr.line([x + 0.47 * s, y + 0.54 * s, x + 0.22 * s, y + 0.24 * s], fill=INK, width=8)
-    dr.line([x + 0.22 * s, y + 0.24 * s, x + 0.70 * s, y + 0.30 * s], fill=INK, width=8)
-    dr.line([x + 0.70 * s, y + 0.30 * s, x + 0.80 * s, y + 0.46 * s], fill=INK, width=8)
-    dr.ellipse([x + 0.04 * s, y + 0.08 * s, x + 0.34 * s, y + 0.38 * s], outline=RED, width=5)
-    dr.line([x + 0.11 * s, y + 0.22 * s, x + 0.27 * s, y + 0.22 * s], fill=RED, width=4)
-
-
-def icon_ballot(dr, x, y, s):
-    dr.rectangle([x + 0.10 * s, y + 0.44 * s, x + 0.90 * s, y + 0.88 * s], fill=INK)
-    dr.rectangle([x + 0.30 * s, y + 0.42 * s, x + 0.70 * s, y + 0.47 * s], fill=CREAM)
-    dr.rectangle([x + 0.40 * s, y + 0.16 * s, x + 0.60 * s, y + 0.50 * s], fill=CREAM, outline=INK, width=3)
-    dr.rectangle([x + 0.46 * s, y + 0.30 * s, x + 0.54 * s, y + 0.46 * s], fill=RED)
-    dr.rectangle([x + 0.47 * s, y + 0.22 * s, x + 0.53 * s, y + 0.36 * s], fill=RED)
-    # swiss cross badge
-    dr.rectangle([x + 0.06 * s, y + 0.04 * s, x + 0.22 * s, y + 0.20 * s], fill=RED)
-    dr.rectangle([x + 0.126 * s, y + 0.07 * s, x + 0.154 * s, y + 0.17 * s], fill=CREAM)
-    dr.rectangle([x + 0.085 * s, y + 0.105 * s, x + 0.195 * s, y + 0.133 * s], fill=CREAM)
 
 
 def icon_flame(dr, x, y, s):
@@ -195,59 +183,123 @@ def icon_flame(dr, x, y, s):
     dr.ellipse([x + 0.40 * s, y + 0.62 * s, x + 0.60 * s, y + 0.84 * s], fill=(250, 200, 60))
 
 
+def icon_ballot(dr, x, y, s):
+    dr.rectangle([x + 0.10 * s, y + 0.44 * s, x + 0.90 * s, y + 0.88 * s], fill=INK)
+    dr.rectangle([x + 0.30 * s, y + 0.42 * s, x + 0.70 * s, y + 0.47 * s], fill=CREAM)
+    dr.rectangle([x + 0.40 * s, y + 0.16 * s, x + 0.60 * s, y + 0.50 * s], fill=CREAM, outline=INK, width=2)
+    dr.rectangle([x + 0.46 * s, y + 0.30 * s, x + 0.54 * s, y + 0.46 * s], fill=RED)
+
+
+def icon_pick(dr, x, y, s):
+    dr.line([x + 0.30 * s, y + 0.86 * s, x + 0.62 * s, y + 0.30 * s], fill=INK, width=9)
+    dr.arc([x + 0.30 * s, y + 0.02 * s, x + 0.92 * s, y + 0.44 * s], 200, 340, fill=INK, width=9)
+    dr.rectangle([x + 0.20 * s, y + 0.78 * s, x + 0.34 * s, y + 0.90 * s], fill=RED)
+
+
 PANELS = [
     ("MIDDLE EAST", "TANKERS BURN IN HORMUZ",
-     "Iran: US drone hits fishing boat; a supertanker strikes a mine", icon_tanker),
-    ("UKRAINE", "10 CIVILIANS KILLED IN UKRAINE",
-     "Kyiv hits elite Rubicon drone unit; Zelensky open to truce", icon_drone),
-    ("GAZA", "ISRAEL BACKS GAZA FORCE",
-     "Pilot deployment of international troops to disarm Hamas", icon_helmet),
-    ("ENERGY", "OPEC+ PUTS OFF 2027 QUOTAS",
-     "Capacity review by March; new output levels due by June", icon_pump),
+     "Iran: two tankers hit mines, one a 2m-barrel supertanker; a US drone hit a fishing boat off Sirik",
+     icon_tanker),
+    ("UKRAINE", "KYIV OFFERS A FRONT-LINE TRUCE",
+     "10 civilians killed as 700+ drones hit one region; Zelensky ready to stop on current lines",
+     icon_drone),
+    ("GAZA", "ISRAEL BACKS A GAZA FORCE",
+     "Cabinet approves a pilot deployment of international troops to disarm Hamas",
+     icon_helmet),
+    ("SUDAN", "14 DIE IN DRONE STRIKES",
+     "Two attacks hit a civilian car and a market in West Kordofan",
+     icon_flame),
     ("SWITZERLAND", "SWISS REJECT PENSION TAX RISE",
-     "Four national votes; 13th-pension funding loses 55-45", icon_ballot),
-    ("SUDAN", "14 DIE IN SUDAN DRONE STRIKES",
-     "Attacks hit a civilian car and a market in West Kordofan", icon_flame),
+     "Four national votes: 13th-pension funding loses 55-45; fireworks ban passes",
+     icon_ballot),
+    ("PAKISTAN", "11 COAL MINERS SHOT DEAD",
+     "Gunmen ambushed two vehicles in Kohlu, Balochistan; police hunt the attackers",
+     icon_pick),
 ]
 
-f_icon_h = 84
+f_icon = 44
 for i, (kicker, head, detail, ic) in enumerate(PANELS):
     row, col = divmod(i, 3)
     x0 = M + col * (PW + GAP)
     y0 = PY0 + row * (PH + GAP)
-    if col > 0:
-        d.line([x0 - GAP // 2, y0 + 6, x0 - GAP // 2, y0 + PH - 6], fill=HAIR, width=1)
-    ic(d, x0 + PW // 2 - f_icon_h // 2, y0, f_icon_h)
-    spaced(kicker, y0 + f_icon_h + 6, font(SANS, 15), RED, gap=3, cx=x0 + PW // 2)
-    fh = font(SERIF, 27)
-    yy = y0 + f_icon_h + 28
-    for line in wrap(head, fh, PW):
-        d.text((x0, yy), line, font=fh, fill=INK)
-        yy += 30
-    fd = font(SANS_R, 16)
-    yy += 2
-    for line in wrap(detail, fd, PW):
-        d.text((x0, yy), line, font=fd, fill=BODY)
-        yy += 19
-    assert yy <= y0 + PH, (kicker, yy - y0)
+    if col:
+        d.line([x0 - GAP // 2, y0 + 4, x0 - GAP // 2, y0 + PH - 4], fill=HAIR, width=1)
+    ic(d, x0, y0, f_icon)
+    tx = x0 + f_icon + 10
+    tw_ = PW - f_icon - 10
+    spaced(kicker, y0, font(SANS, 10), RED, gap=2, cx=x0 + (PW + f_icon + 10) / 2)
+    fh = font(SERIF, 19)
+    yy = y0 + 15
+    lines = wrap(head, fh, tw_)
+    if len(lines) > 2:
+        fh = font(SERIF, 17)
+        lines = wrap(head, fh, tw_)
+    for line in lines[:3]:
+        d.text((tx, yy), line, font=fh, fill=INK)
+        yy += fh.size + 2
+    fd = font(SANS_R, 12)
+    yy += 1
+    for line in wrap(detail, fd, tw_)[:4]:
+        d.text((tx, yy), line, font=fd, fill=BODY)
+        yy += 14
 
-# ---------------------------------------------------------------- footer
-fy = 946
-rule(fy, 2)
-spaced("ALSO TODAY", fy + 12, font(SANS, 15), RED, gap=3, cx=M + 50)
-f_item = font(SANS_R, 15)
-items = [
-    "Pakistan: 11 coal miners shot dead in Balochistan",
-    "Greece: 190 rescued off Crete in a single day",
-    "US: 5,800 flights delayed, 639 cancelled",
-    "F1: Antonelli wins the Qatar Grand Prix",
+# ------------------------------------------------------------------ briefs
+BRIEFS = [
+    ("YEMEN", "Houthis set truce terms: a full ceasefire and open ports"),
+    ("SAUDI ARABIA", "Air defences stop three missiles aimed at Riyadh"),
+    ("ISRAEL", "Netanyahu and Eisenkot meet over a unity government"),
+    ("GREECE", "190 rescued off Crete in a day; 1,000 over the weekend"),
+    ("ITALY", "Italy beat Spain to keep the Davis Cup, in Bologna"),
+    ("FRANCE", "France beat South Africa 40-34 at Twickenham"),
+    ("NIGERIA", "Bandits kill 14 and burn 50 homes in Niger State"),
+    ("INDIA", "13 killed as an SUV hits a truck in Jharkhand"),
+    ("BANGLADESH", "Two killed in Shariatpur as Hasina backers clash"),
+    ("INDONESIA", "Landslide in Banjarnegara kills four; two missing"),
+    ("SOUTH KOREA", "Brokers agree a 10.76tn-won fund to steady the KOSPI"),
+    ("DR CONGO", "Ebola deaths pass 6,000; 12,254 confirmed cases"),
+    ("USA", "Cygnus NG-25 lifts off toward the space station"),
+    ("USA", "Trump: Nvidia's next chip will far outrun Blackwell"),
+    ("QATAR", "Antonelli wins the Qatar GP, his 10th of the season"),
+    ("AUSTRIA", "OPEC+ holds Q1 quotas and puts 2027 off to June"),
+    ("AUSTRALIA", "Victoria's results declared: Jess Wilson to be premier"),
+    ("PAKISTAN", "Pakistan sends troops to Saudi Arabia under a defence pact"),
 ]
-col_w = (W - 2 * M - 132 - 6) // 2
-for i, it in enumerate(items):
-    cx = M + 132 + (i % 2) * (col_w + 6)
-    cy = fy + 9 + (i // 2) * 22
-    d.ellipse([cx, cy + 5, cx + 5, cy + 10], fill=INK)
-    d.text((cx + 11, cy), it, font=f_item, fill=BODY)
+
+rule(PY0 + 2 * PH + GAP + 10, 2)
+by0 = PY0 + 2 * PH + GAP + 20
+BW = (W - 2 * M - 3 * 7) / 4
+BH = (982 - by0) / 5
+for i, (region, text) in enumerate(BRIEFS):
+    row, col = divmod(i, 4)
+    x0 = M + col * (BW + 7)
+    y0 = by0 + row * BH
+    d.ellipse([x0, y0 + 3, x0 + 4, y0 + 7], fill=RED)
+    d.text((x0 + 9, y0), region, font=font(SANS, 9.5), fill=RED)
+    fh = font(SANS, 12)
+    yy = y0 + 12
+    for line in wrap(text, fh, BW - 9)[:2]:
+        d.text((x0 + 9, yy), line, font=fh, fill=INK)
+        yy += 13.5
+
+# date-check box in the last two cells of the grid
+bx = M + 2 * (BW + 7)
+bx1 = W - M
+byy = by0 + 4 * BH
+d.rectangle([bx, byy + 2, bx1, byy + BH - 4], outline=INK, width=1)
+d.text((bx + 7, byy + 6), "DATE CHECK", font=font(SANS, 10), fill=RED)
+f_dc = font(SANS_R, 9.5)
+dc = ("Every item here happened, or was first reported, on 29 November 2026. "
+      "Left out as the day before: Taiwan's referendum, the California quake and Albania's protest (28 Nov).")
+yy = byy + 20
+for line in wrap(dc, f_dc, (bx1 - bx) - 14)[:3]:
+    d.text((bx + 7, yy), line, font=f_dc, fill=BODY)
+    yy += 12
+
+# ------------------------------------------------------------------ footer
+fy = 992
+rule(fy, 2)
+d.text((M, fy + 5), "25 stories · 10 regions · sources: Xinhua, AP, Reuters, AFP, IRIB, Swissinfo, F1, LNR",
+       font=font(SANS_R, 9.5), fill=SOFT)
 
 img.save("entry.png", optimize=True)
 print("saved", img.size)
