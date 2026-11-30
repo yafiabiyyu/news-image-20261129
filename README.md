@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/news-image-20261129/yafiabiyyu/news-image-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![reward](https://make.fun/badge/news-image-20261129/yafiabiyyu/news-image-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-A one-page newspaper front page summing up Sunday 29 November 2026: 25 stories from 10 regions,
+A one-page newspaper front page summing up Sunday 29 November 2026: 31 stories from 10 regions,
 with the day's five defining numbers, a lead on Spain's election, six illustrated reports and an
-18-item digest.
+24-item digest.
 
 ## Run it
 

@@ -249,8 +249,6 @@ BRIEFS = [
     ("SAUDI ARABIA", "Air defences stop three missiles aimed at Riyadh"),
     ("ISRAEL", "Netanyahu and Eisenkot meet over a unity government"),
     ("GREECE", "190 rescued off Crete in a day; 1,000 over the weekend"),
-    ("ITALY", "Italy beat Spain to keep the Davis Cup, in Bologna"),
-    ("FRANCE", "France beat South Africa 40-34 at Twickenham"),
     ("NIGERIA", "Bandits kill 14 and burn 50 homes in Niger State"),
     ("INDIA", "13 killed as an SUV hits a truck in Jharkhand"),
     ("BANGLADESH", "Two killed in Shariatpur as Hasina backers clash"),
@@ -259,47 +257,44 @@ BRIEFS = [
     ("DR CONGO", "Ebola deaths pass 6,000; 12,254 confirmed cases"),
     ("USA", "Cygnus NG-25 lifts off toward the space station"),
     ("USA", "Trump: Nvidia's next chip will far outrun Blackwell"),
-    ("QATAR", "Antonelli wins the Qatar GP, his 10th of the season"),
     ("AUSTRIA", "OPEC+ holds Q1 quotas and puts 2027 off to June"),
     ("AUSTRALIA", "Victoria's results declared: Jess Wilson to be premier"),
     ("PAKISTAN", "Pakistan sends troops to Saudi Arabia under a defence pact"),
+    ("SPORT", "Hull win 3-2 at Crystal Palace; Newcastle 1-0 at Brighton"),
+    ("SPORT", "Everton hold Liverpool in the Merseyside derby"),
+    ("SPORT", "NFL: Giants 34-30 Colts; Texans beat Ravens in overtime"),
+    ("SPORT", "NFL: Jets 23-12 Dolphins; Jaguars 37-20 Titans"),
+    ("SPORT", "NBA: Wembanyama's 40 points sink the Celtics, 126-105"),
+    ("SPORT", "NBA: Hawks 132-108 Knicks, their sixth win in a row"),
+    ("SPORT", "Rugby: France beat South Africa 40-34 at Twickenham"),
+    ("SPORT", "Tennis: Italy beat Spain to keep the Davis Cup"),
+    ("SPORT", "F1: Antonelli wins the Qatar Grand Prix, his 10th"),
 ]
 
 rule(PY0 + 2 * PH + GAP + 10, 2)
 by0 = PY0 + 2 * PH + GAP + 20
 BW = (W - 2 * M - 3 * 7) / 4
-BH = (982 - by0) / 5
+BH = (974 - by0) / 6
 for i, (region, text) in enumerate(BRIEFS):
     row, col = divmod(i, 4)
     x0 = M + col * (BW + 7)
     y0 = by0 + row * BH
-    d.ellipse([x0, y0 + 3, x0 + 4, y0 + 7], fill=RED)
-    d.text((x0 + 9, y0), region, font=font(SANS, 9.5), fill=RED)
-    fh = font(SANS, 12)
-    yy = y0 + 12
+    col_region = (32, 78, 138) if region == "SPORT" else RED
+    d.ellipse([x0, y0 + 3, x0 + 4, y0 + 7], fill=col_region)
+    d.text((x0 + 9, y0), region, font=font(SANS, 9), fill=col_region)
+    fh = font(SANS, 10.5)
+    yy = y0 + 11
     for line in wrap(text, fh, BW - 9)[:2]:
         d.text((x0 + 9, yy), line, font=fh, fill=INK)
-        yy += 13.5
-
-# date-check box in the last two cells of the grid
-bx = M + 2 * (BW + 7)
-bx1 = W - M
-byy = by0 + 4 * BH
-d.rectangle([bx, byy + 2, bx1, byy + BH - 4], outline=INK, width=1)
-d.text((bx + 7, byy + 6), "DATE CHECK", font=font(SANS, 10), fill=RED)
-f_dc = font(SANS_R, 9.5)
-dc = ("Every item here happened, or was first reported, on 29 November 2026. "
-      "Left out as the day before: Taiwan's referendum, the California quake and Albania's protest (28 Nov).")
-yy = byy + 20
-for line in wrap(dc, f_dc, (bx1 - bx) - 14)[:3]:
-    d.text((bx + 7, yy), line, font=f_dc, fill=BODY)
-    yy += 12
+        yy += 12
 
 # ------------------------------------------------------------------ footer
-fy = 992
+fy = 978
 rule(fy, 2)
-d.text((M, fy + 5), "25 stories · 10 regions · sources: Xinhua, AP, Reuters, AFP, IRIB, Swissinfo, F1, LNR",
-       font=font(SANS_R, 9.5), fill=SOFT)
+d.text((M, fy + 4), "31 stories · 10 regions · every item dated 29 November 2026 · sources: Xinhua, AP, Reuters, AFP, IRIB, Swissinfo, F1, NBA, NFL",
+       font=font(SANS_R, 9), fill=SOFT)
+d.text((M, fy + 16), "Left out as the day before: Taiwan's referendum, the California quake and Albania's protest, all 28 November.",
+       font=font(SANS_R, 9), fill=SOFT)
 
 img.save("entry.png", optimize=True)
 print("saved", img.size)
