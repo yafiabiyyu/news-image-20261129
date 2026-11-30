@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/news-image-20261129/yafiabiyyu/news-image-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![reward](https://make.fun/badge/news-image-20261129/yafiabiyyu/news-image-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-A one-page newspaper front page summing up Sunday 29 November 2026: 31 stories from 10 regions,
-with the day's five defining numbers, a lead on Spain's election, six illustrated reports and an
-24-item digest.
+A one-page newspaper front page summing up Sunday 29 November 2026: 32 stories from 10 regions,
+a world map of where they happened, the day in UTC, the five defining numbers, a lead on Spain's
+election, three illustrated reports with a "why it matters" line each, and a 28-item digest.
 
 ## Run it
 
@@ -15,7 +15,8 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
 `main.ts` (Node 22, standard library only) copies `entry.png` to `/output/entry.png`.
-`make_entry.py` draws that picture with Pillow, deterministically.
+`make_entry.py` draws that picture with Pillow, deterministically; `land_rings.json` holds the
+Natural Earth 1:110m land outlines (public domain) the map is drawn from.
 
 ## The day
 
@@ -24,10 +25,7 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 | Middle East | Two tankers hit mines in Hormuz; a US drone hits a fishing boat off Sirik |
 | Ukraine | 10 civilians killed; Kyiv offers a truce on the current front line |
 | Gaza | Israel's cabinet approves a pilot international force to disarm Hamas |
-| Sudan | Two drone strikes in West Kordofan kill 14 |
-| Switzerland | Four national votes; 13th-pension funding rejected 55–45 |
-| Pakistan | 11 coal miners shot dead in Kohlu, Balochistan |
-| Digest | Houthi truce terms, Saudi intercepts, Netanyahu–Eisenkot, Crete rescues, Davis Cup, France 40–34 South Africa, Nigeria, India, Bangladesh, Indonesia, Korea's fund, Ebola at 6,025 deaths, Cygnus NG-25, Nvidia, Qatar GP, OPEC+, Victoria, Pakistan's troops to Saudi Arabia |
+| Digest | Sudan, Switzerland's four votes, Pakistan's miners and its troops in Saudi Arabia, Yemen, Saudi air defences, Netanyahu–Eisenkot, Crete, Nigeria, India, Bangladesh, Indonesia, Korea's fund, Ebola at 6,025 deaths, Cygnus NG-25, Nvidia, OPEC+, Victoria, and ten sports results |
 
 ---
 
